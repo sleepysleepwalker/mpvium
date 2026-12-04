@@ -189,11 +189,7 @@ fun Modifier.settingsHighlightTarget(
 
   // Tune alpha per light / dark / AMOLED:
   // light: ~0.28, dark: ~0.30, AMOLED: ~0.36
-  val baseAlpha = when {
-    isAmoled -> 0.36f
-    useDark -> 0.30f
-    else -> 0.28f
-  }
+  val baseAlpha = 0.8f
 
   val animatable = remember { Animatable(0f) }
 
@@ -227,15 +223,15 @@ fun Modifier.settingsHighlightTarget(
 
       if (durationScale == 0f) {
         animatable.snapTo(baseAlpha)
-        delay(600)
+        delay(3000) // Увеличено с 600 мс до 3 секунд
         animatable.snapTo(0f)
       } else {
         animatable.snapTo(baseAlpha)
-        delay(600)
+        delay(3000) // Увеличено с 600 мс до 3 секунд
         animatable.animateTo(
           targetValue = 0f,
           animationSpec = tween(
-            durationMillis = 1000,
+            durationMillis = 1500,
             easing = FastOutSlowInEasing,
           ),
         )
@@ -246,27 +242,20 @@ fun Modifier.settingsHighlightTarget(
   }
 
   val currentAlpha = animatable.value
-  val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+  // Ярко-красный вместо primaryContainer
+  val debugHighlightColor = Color.Red
 
   return this
     .bringIntoViewRequester(bringIntoViewRequester)
     .drawWithContent {
-      if (isCard) {
-        drawContent()
-        if (currentAlpha > 0f) {
-          drawHighlightOutline(
-            outline = shape.createOutline(size, layoutDirection, this),
-            color = primaryContainer.copy(alpha = currentAlpha),
-          )
-        }
-      } else {
-        if (currentAlpha > 0f) {
-          drawHighlightOutline(
-            outline = shape.createOutline(size, layoutDirection, this),
-            color = primaryContainer.copy(alpha = currentAlpha),
-          )
-        }
-        drawContent()
+      drawContent()
+      // Рисуем строго поверх контента для всех элементов (и карточек, и строк),
+      // чтобы непрозрачный фон строки не перекрывал подсветку
+      if (currentAlpha > 0f) {
+        drawHighlightOutline(
+          outline = shape.createOutline(size, layoutDirection, this),
+          color = debugHighlightColor.copy(alpha = currentAlpha),
+        )
       }
     }
 }
