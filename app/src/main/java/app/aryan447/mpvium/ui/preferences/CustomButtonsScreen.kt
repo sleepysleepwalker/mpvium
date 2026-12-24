@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -54,6 +55,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aryan447.mpvium.R
@@ -211,6 +216,10 @@ object CustomButtonsScreen : Screen {
               onValueChange = { draftTitle = it },
               label = { Text(stringResource(R.string.pref_custom_buttons_field_title)) },
               singleLine = true,
+              keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+              ),
               modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -219,6 +228,11 @@ object CustomButtonsScreen : Screen {
               label = { Text(stringResource(R.string.pref_custom_buttons_field_tap)) },
               minLines = 2,
               textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+              keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                hintLocales = LocaleList(Locale("en"))
+              ),
               modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -227,6 +241,11 @@ object CustomButtonsScreen : Screen {
               label = { Text(stringResource(R.string.pref_custom_buttons_field_hold)) },
               minLines = 2,
               textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+              keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                hintLocales = LocaleList(Locale("en"))
+              ),
               modifier = Modifier.fillMaxWidth(),
             )
             Row(

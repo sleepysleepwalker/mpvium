@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Headset
@@ -26,6 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import app.aryan447.mpvium.R
 import app.aryan447.mpvium.preferences.AudioChannels
 import app.aryan447.mpvium.preferences.AudioPreferences
@@ -113,12 +120,22 @@ object AudioPreferencesScreen : Screen {
                   )
                 }
               },
-            textField = { value, onValueChange, _ ->
+            textField = { value, onValueChange, onOk ->
               Column {
                 Text(stringResource(R.string.pref_audio_preferred_language))
                 TextField(
-                  value,
-                  onValueChange,
+                  value = value,
+                  onValueChange = onValueChange,
+                  keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii,
+                    imeAction = ImeAction.Done,
+                    hintLocales = LocaleList(Locale("en")),
+                  ),
+                  keyboardActions = KeyboardActions(
+                    onDone = { onOk() }
+                  ),
                   modifier = Modifier.fillMaxWidth(),
                 )
               }
