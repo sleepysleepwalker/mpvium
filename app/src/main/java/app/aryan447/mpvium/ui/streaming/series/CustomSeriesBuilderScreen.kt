@@ -101,6 +101,8 @@ import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
 import app.aryan447.mpvium.ui.utils.LocalBackStack
 import app.aryan447.mpvium.presentation.Screen
 import app.aryan447.mpvium.repository.MediaFileRepository
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.utils.media.MediaInfoParser
 import app.aryan447.mpvium.utils.media.MediaLibraryEvents
 import kotlinx.coroutines.Dispatchers
@@ -448,24 +450,38 @@ data class CustomSeriesBuilderScreen(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
               ) {
-                OutlinedTextField(
+                val titleContextMenu = rememberTextFieldContextMenuController(
                   value = title,
                   onValueChange = { title = it },
-                  label = { Text(stringResource(R.string.metadata_field_title)) },
-                  singleLine = true,
-                  modifier = Modifier.fillMaxWidth(),
-                  shape = RoundedCornerShape(12.dp),
                 )
 
-                OutlinedTextField(
+                val yearContextMenu = rememberTextFieldContextMenuController(
                   value = year,
                   onValueChange = { input ->
                     year = input.filter { it.isDigit() }.take(4)
                   },
+                )
+
+                OutlinedTextField(
+                  value = titleContextMenu.value,
+                  onValueChange = titleContextMenu.onValueChange,
+                  label = { Text(stringResource(R.string.metadata_field_title)) },
+                  singleLine = true,
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .textFieldContextMenu(titleContextMenu),
+                  shape = RoundedCornerShape(12.dp),
+                )
+
+                OutlinedTextField(
+                  value = yearContextMenu.value,
+                  onValueChange = yearContextMenu.onValueChange,
                   label = { Text(stringResource(R.string.metadata_field_year)) },
                   singleLine = true,
                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                  modifier = Modifier.fillMaxWidth(),
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .textFieldContextMenu(yearContextMenu),
                   shape = RoundedCornerShape(12.dp),
                 )
               }
@@ -727,23 +743,36 @@ private fun SeasonEpisodeEditDialog(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          OutlinedTextField(
+          val seasonContextMenu = rememberTextFieldContextMenuController(
             value = seasonText,
             onValueChange = { input -> seasonText = input.filter { it.isDigit() } },
+          )
+          val episodeContextMenu = rememberTextFieldContextMenuController(
+            value = episodeText,
+            onValueChange = { input -> episodeText = input.filter { it.isDigit() } },
+          )
+
+          OutlinedTextField(
+            value = seasonContextMenu.value,
+            onValueChange = seasonContextMenu.onValueChange,
             label = { Text(stringResource(R.string.custom_series_season_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+              .weight(1f)
+              .textFieldContextMenu(seasonContextMenu),
             shape = RoundedCornerShape(12.dp),
           )
 
           OutlinedTextField(
-            value = episodeText,
-            onValueChange = { input -> episodeText = input.filter { it.isDigit() } },
+            value = episodeContextMenu.value,
+            onValueChange = episodeContextMenu.onValueChange,
             label = { Text(stringResource(R.string.custom_series_episode_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+              .weight(1f)
+              .textFieldContextMenu(episodeContextMenu),
             shape = RoundedCornerShape(12.dp),
           )
         }
@@ -841,13 +870,20 @@ private fun VideoPickerSheet(
 
       Spacer(modifier = Modifier.height(12.dp))
 
-      OutlinedTextField(
+      val contextMenu = rememberTextFieldContextMenuController(
         value = searchQuery,
         onValueChange = { searchQuery = it },
+      )
+
+      OutlinedTextField(
+        value = contextMenu.value,
+        onValueChange = contextMenu.onValueChange,
         placeholder = { Text(stringResource(R.string.search)) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .textFieldContextMenu(contextMenu),
         shape = RoundedCornerShape(12.dp),
       )
 

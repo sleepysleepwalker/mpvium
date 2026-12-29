@@ -53,7 +53,9 @@ import app.aryan447.mpvium.domain.network.sanitized
 import app.aryan447.mpvium.ui.theme.glassMenuContainerColor
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
 import app.aryan447.mpvium.ui.utils.LocalIsTv
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
 import app.aryan447.mpvium.ui.utils.rememberTvTextFieldState
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.ui.utils.tvTextFieldControl
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,6 +138,37 @@ fun EditConnectionSheet(
           .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
+        val nameContextMenu = rememberTextFieldContextMenuController(
+          value = name,
+          onValueChange = { name = it },
+          readOnly = nameTvState.readOnly,
+        )
+        val hostContextMenu = rememberTextFieldContextMenuController(
+          value = host,
+          onValueChange = { host = it },
+          readOnly = hostTvState.readOnly,
+        )
+        val portContextMenu = rememberTextFieldContextMenuController(
+          value = port,
+          onValueChange = { port = it },
+          readOnly = portTvState.readOnly,
+        )
+        val pathContextMenu = rememberTextFieldContextMenuController(
+          value = path,
+          onValueChange = { path = it },
+          readOnly = pathTvState.readOnly,
+        )
+        val usernameContextMenu = rememberTextFieldContextMenuController(
+          value = username,
+          onValueChange = { username = it },
+          readOnly = usernameTvState.readOnly,
+        )
+        val passwordContextMenu = rememberTextFieldContextMenuController(
+          value = password,
+          onValueChange = { password = it },
+          readOnly = passwordTvState.readOnly,
+        )
+
         // Name and Protocol in one row
         Row(
           modifier = Modifier.fillMaxWidth(),
@@ -143,14 +176,15 @@ fun EditConnectionSheet(
         ) {
           // Connection Name
           OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
+            value = nameContextMenu.value,
+            onValueChange = nameContextMenu.onValueChange,
             readOnly = nameTvState.readOnly,
             label = { Text("Name", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier
               .weight(0.60f)
               .focusRequester(initialFocusRequester)
-              .tvTextFieldControl(nameTvState),
+              .tvTextFieldControl(nameTvState)
+              .textFieldContextMenu(nameContextMenu),
             singleLine = true,
           )
 
@@ -191,11 +225,14 @@ fun EditConnectionSheet(
 
         // Host
         OutlinedTextField(
-          value = host,
-          onValueChange = { host = it },
+          value = hostContextMenu.value,
+          onValueChange = hostContextMenu.onValueChange,
           readOnly = hostTvState.readOnly,
           label = { Text("Host/IP Address", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-          modifier = Modifier.fillMaxWidth().tvTextFieldControl(hostTvState),
+          modifier = Modifier
+            .fillMaxWidth()
+            .tvTextFieldControl(hostTvState)
+            .textFieldContextMenu(hostContextMenu),
           singleLine = true,
           placeholder = { Text("192.168.1.100", maxLines = 1, overflow = TextOverflow.Ellipsis) },
         )
@@ -207,22 +244,28 @@ fun EditConnectionSheet(
         ) {
           // Port
           OutlinedTextField(
-            value = port,
-            onValueChange = { port = it },
+            value = portContextMenu.value,
+            onValueChange = portContextMenu.onValueChange,
             readOnly = portTvState.readOnly,
             label = { Text("Port", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.weight(0.3f).tvTextFieldControl(portTvState),
+            modifier = Modifier
+              .weight(0.3f)
+              .tvTextFieldControl(portTvState)
+              .textFieldContextMenu(portContextMenu),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
           )
 
           // Path
           OutlinedTextField(
-            value = path,
-            onValueChange = { path = it },
+            value = pathContextMenu.value,
+            onValueChange = pathContextMenu.onValueChange,
             readOnly = pathTvState.readOnly,
             label = { Text("Path", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.weight(0.7f).tvTextFieldControl(pathTvState),
+            modifier = Modifier
+              .weight(0.7f)
+              .tvTextFieldControl(pathTvState)
+              .textFieldContextMenu(pathContextMenu),
             singleLine = true,
             placeholder = { Text("/", maxLines = 1, overflow = TextOverflow.Ellipsis) },
           )
@@ -309,22 +352,28 @@ fun EditConnectionSheet(
         ) {
           // Username
           OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
+            value = usernameContextMenu.value,
+            onValueChange = usernameContextMenu.onValueChange,
             readOnly = usernameTvState.readOnly,
             label = { Text("Username", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.weight(0.50f).tvTextFieldControl(usernameTvState),
+            modifier = Modifier
+              .weight(0.50f)
+              .tvTextFieldControl(usernameTvState)
+              .textFieldContextMenu(usernameContextMenu),
             singleLine = true,
             enabled = !isAnonymous,
           )
 
           // Password (never shows the saved value; blank keeps it)
           OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+            value = passwordContextMenu.value,
+            onValueChange = passwordContextMenu.onValueChange,
             readOnly = passwordTvState.readOnly,
             label = { Text(if (hasSavedPassword) "New Password" else "Password", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.weight(0.50f).tvTextFieldControl(passwordTvState),
+            modifier = Modifier
+              .weight(0.50f)
+              .tvTextFieldControl(passwordTvState)
+              .textFieldContextMenu(passwordContextMenu),
             singleLine = true,
             enabled = !isAnonymous,
             visualTransformation = PasswordVisualTransformation(),

@@ -84,6 +84,8 @@ import app.aryan447.mpvium.ui.browser.sheets.PlaylistActionSheet
 import app.aryan447.mpvium.ui.browser.states.EmptyState
 import app.aryan447.mpvium.ui.utils.LocalBackStack
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import my.nanihadesuka.compose.LazyColumnScrollbar
@@ -345,12 +347,18 @@ object PlaylistScreen : Screen {
             containerColor = glassSheetContainerColor(MaterialTheme.colorScheme.surface),
             title = { Text(stringResource(R.string.playlist_rename_title)) },
             text = {
-              androidx.compose.material3.OutlinedTextField(
+              val contextMenu = rememberTextFieldContextMenuController(
                 value = playlistName,
                 onValueChange = { playlistName = it },
+              )
+              androidx.compose.material3.OutlinedTextField(
+                value = contextMenu.value,
+                onValueChange = contextMenu.onValueChange,
                 label = { Text(stringResource(R.string.playlist_name_label)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .textFieldContextMenu(contextMenu),
               )
             },
             confirmButton = {

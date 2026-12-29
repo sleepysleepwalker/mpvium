@@ -87,6 +87,8 @@ import app.aryan447.mpvium.presentation.Screen
 import app.aryan447.mpvium.ui.theme.CustomTheme
 import app.aryan447.mpvium.ui.theme.DarkMode
 import app.aryan447.mpvium.ui.utils.LocalBackStack
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import java.util.UUID
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -243,13 +245,19 @@ data class MyCanvasScreen(val themeId: String? = null) : Screen {
 
         // 3. Theme Name Input
         item {
-          OutlinedTextField(
+          val contextMenu = rememberTextFieldContextMenuController(
             value = name,
             onValueChange = { name = it },
+          )
+          OutlinedTextField(
+            value = contextMenu.value,
+            onValueChange = contextMenu.onValueChange,
             label = { Text(text = stringResource(R.string.my_canvas_name_label)) },
             placeholder = { Text(text = stringResource(R.string.my_canvas_name_placeholder)) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+              .fillMaxWidth()
+              .textFieldContextMenu(contextMenu),
           )
         }
 

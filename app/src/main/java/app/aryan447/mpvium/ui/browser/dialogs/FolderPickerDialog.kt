@@ -45,7 +45,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.aryan447.mpvium.utils.storage.StorageVolumeUtils
 import app.aryan447.mpvium.ui.utils.LocalIsTv
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
 import app.aryan447.mpvium.ui.utils.rememberTvTextFieldState
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.ui.utils.tvTextFieldControl
 import java.io.File
 
@@ -407,18 +409,26 @@ private fun CreateFolderDialog(
       )
     },
     text = {
+      val contextMenu = rememberTextFieldContextMenuController(
+        value = folderName,
+        onValueChange = {
+          folderName = it
+          error = null
+        },
+        readOnly = tvState.readOnly,
+      )
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
-          value = folderName,
-          onValueChange = {
-            folderName = it
-            error = null
-          },
+          value = contextMenu.value,
+          onValueChange = contextMenu.onValueChange,
           readOnly = tvState.readOnly,
           label = { Text("Folder name", fontWeight = FontWeight.Medium) },
           singleLine = true,
           isError = error != null,
-          modifier = Modifier.fillMaxWidth().tvTextFieldControl(tvState),
+          modifier = Modifier
+            .fillMaxWidth()
+            .tvTextFieldControl(tvState)
+            .textFieldContextMenu(contextMenu),
           colors =
             OutlinedTextFieldDefaults.colors(
               focusedBorderColor = MaterialTheme.colorScheme.primary,

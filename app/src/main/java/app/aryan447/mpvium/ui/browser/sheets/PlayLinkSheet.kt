@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import app.aryan447.mpvium.BuildConfig
 import app.aryan447.mpvium.R
@@ -46,6 +47,8 @@ import androidx.core.net.toUri
 import app.aryan447.mpvium.utils.history.RecentlyPlayedOps
 import app.aryan447.mpvium.utils.media.MediaUtils
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,17 +130,24 @@ fun PlayLinkSheet(
       Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        OutlinedTextField(
+        val contextMenu = rememberTextFieldContextMenuController(
           value = linkInputUrl,
           onValueChange = { newValue ->
             linkInputUrl = newValue
             isLinkInputUrlValid = newValue.isBlank() || MediaUtils.isURLValid(newValue)
           },
           readOnly = tvState.readOnly,
+        )
+
+        OutlinedTextField(
+          value = contextMenu.value,
+          onValueChange = contextMenu.onValueChange,
+          readOnly = tvState.readOnly,
           modifier = Modifier
             .fillMaxWidth()
-            .tvTextFieldControl(tvState),
-          label = { Text("Enter URL") },
+            .tvTextFieldControl(tvState)
+            .textFieldContextMenu(contextMenu),
+          label = { Text(stringResource(R.string.enter_url)) },
           placeholder = { Text("https://example.com/video.mp4") },
           singleLine = true,
           isError = linkInputUrl.isNotBlank() && !isLinkInputUrlValid,

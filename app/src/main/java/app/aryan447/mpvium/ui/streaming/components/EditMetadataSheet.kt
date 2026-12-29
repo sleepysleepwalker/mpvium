@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import app.aryan447.mpvium.R
 import app.aryan447.mpvium.domain.media.model.Video
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -232,26 +234,39 @@ fun EditMetadataSheet(
         }
       }
 
-      // Title field
-      OutlinedTextField(
+      val titleContextMenu = rememberTextFieldContextMenuController(
         value = title,
         onValueChange = { title = it },
-        label = { Text(stringResource(R.string.metadata_field_title)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
       )
-
-      // Year field
-      OutlinedTextField(
+      val yearContextMenu = rememberTextFieldContextMenuController(
         value = year,
         onValueChange = { input ->
           val digits = input.filter { it.isDigit() }.take(4)
           year = digits
         },
+      )
+
+      // Title field
+      OutlinedTextField(
+        value = titleContextMenu.value,
+        onValueChange = titleContextMenu.onValueChange,
+        label = { Text(stringResource(R.string.metadata_field_title)) },
+        singleLine = true,
+        modifier = Modifier
+          .fillMaxWidth()
+          .textFieldContextMenu(titleContextMenu),
+      )
+
+      // Year field
+      OutlinedTextField(
+        value = yearContextMenu.value,
+        onValueChange = yearContextMenu.onValueChange,
         label = { Text(stringResource(R.string.metadata_field_year)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .textFieldContextMenu(yearContextMenu),
       )
 
       // Reset to automatic button

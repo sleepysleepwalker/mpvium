@@ -69,6 +69,8 @@ import app.aryan447.mpvium.preferences.preference.collectAsState
 import app.aryan447.mpvium.presentation.Screen
 import app.aryan447.mpvium.ui.utils.LocalBackStack
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import java.io.File
 import java.util.UUID
 import kotlinx.serialization.Serializable
@@ -207,24 +209,38 @@ object CustomButtonsScreen : Screen {
           )
         },
         text = {
+          val titleMenu = rememberTextFieldContextMenuController(
+            value = draftTitle,
+            onValueChange = { draftTitle = it },
+          )
+          val codeMenu = rememberTextFieldContextMenuController(
+            value = draftCode,
+            onValueChange = { draftCode = it },
+          )
+          val longPressCodeMenu = rememberTextFieldContextMenuController(
+            value = draftLongPressCode,
+            onValueChange = { draftLongPressCode = it },
+          )
           Column(
             modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             OutlinedTextField(
-              value = draftTitle,
-              onValueChange = { draftTitle = it },
+              value = titleMenu.value,
+              onValueChange = titleMenu.onValueChange,
               label = { Text(stringResource(R.string.pref_custom_buttons_field_title)) },
               singleLine = true,
               keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Next,
               ),
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .textFieldContextMenu(titleMenu),
             )
             OutlinedTextField(
-              value = draftCode,
-              onValueChange = { draftCode = it },
+              value = codeMenu.value,
+              onValueChange = codeMenu.onValueChange,
               label = { Text(stringResource(R.string.pref_custom_buttons_field_tap)) },
               minLines = 2,
               textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
@@ -233,11 +249,13 @@ object CustomButtonsScreen : Screen {
                 autoCorrectEnabled = false,
                 hintLocales = LocaleList(Locale("en"))
               ),
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .textFieldContextMenu(codeMenu),
             )
             OutlinedTextField(
-              value = draftLongPressCode,
-              onValueChange = { draftLongPressCode = it },
+              value = longPressCodeMenu.value,
+              onValueChange = longPressCodeMenu.onValueChange,
               label = { Text(stringResource(R.string.pref_custom_buttons_field_hold)) },
               minLines = 2,
               textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
@@ -246,7 +264,9 @@ object CustomButtonsScreen : Screen {
                 autoCorrectEnabled = false,
                 hintLocales = LocaleList(Locale("en"))
               ),
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .textFieldContextMenu(longPressCodeMenu),
             )
             Row(
               modifier = Modifier.fillMaxWidth(),

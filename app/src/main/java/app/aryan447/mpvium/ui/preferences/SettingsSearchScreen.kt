@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import app.aryan447.mpvium.R
 import app.aryan447.mpvium.presentation.Screen
 import app.aryan447.mpvium.ui.utils.LocalBackStack
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.serialization.Serializable
 
 /**
@@ -75,6 +77,11 @@ object SettingsSearchScreen : Screen {
         var focused by remember { mutableStateOf(false) }
         val isTv = LocalIsTv.current
         val tvState = rememberTvTextFieldState(isTv)
+        val contextMenu = rememberTextFieldContextMenuController(
+          value = searchQuery,
+          onValueChange = { searchQuery = it },
+          readOnly = tvState.readOnly,
+        )
 
         val searchResults by remember(searchQuery) {
             derivedStateOf {
@@ -101,8 +108,8 @@ object SettingsSearchScreen : Screen {
             ) {
                 // Search field — matches the dashboard search styling
                 TextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = contextMenu.value,
+                    onValueChange = contextMenu.onValueChange,
                     readOnly = tvState.readOnly,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -110,6 +117,7 @@ object SettingsSearchScreen : Screen {
                         .focusRequester(focusRequester)
                         .onFocusChanged { focused = it.isFocused }
                         .tvTextFieldControl(tvState)
+                        .textFieldContextMenu(contextMenu)
                         .border(
                             width = 1.5.dp,
                             color = if (focused || searchQuery.isNotEmpty()) {

@@ -42,6 +42,8 @@ import app.aryan447.mpvium.ui.theme.LocalGlass
 import app.aryan447.mpvium.ui.theme.glassMenuContainerColor
 import app.aryan447.mpvium.ui.theme.glassSheen
 import app.aryan447.mpvium.ui.theme.spacing
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.utils.media.MediaInfoParser
 import app.aryan447.mpvium.utils.media.SubtitleReleaseParser
 import kotlinx.collections.immutable.ImmutableList
@@ -544,14 +546,20 @@ private fun SubtitleSearchField(
 ) {
   val isTv = LocalIsTv.current
   val tvState = rememberTvTextFieldState(isTv)
-  val keyboardController = LocalSoftwareKeyboardController.current
-  OutlinedTextField(
+  val contextMenu = rememberTextFieldContextMenuController(
     value = query,
     onValueChange = onQueryChange,
+    readOnly = tvState.readOnly,
+  )
+  val keyboardController = LocalSoftwareKeyboardController.current
+  OutlinedTextField(
+    value = contextMenu.value,
+    onValueChange = contextMenu.onValueChange,
     readOnly = tvState.readOnly,
     modifier = modifier
       .fillMaxWidth()
       .tvTextFieldControl(tvState)
+      .textFieldContextMenu(contextMenu)
       .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
     placeholder = { Text(stringResource(R.string.pref_subtitles_search_online)) },
     leadingIcon = {

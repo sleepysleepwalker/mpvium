@@ -84,6 +84,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import app.aryan447.mpvium.preferences.FolderViewMode
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 
 @Serializable
 object NetworkStreamingScreen : Screen {
@@ -366,6 +368,12 @@ private fun StreamLinkSection(
   var resolvingLibraryTitle by remember { mutableStateOf(false) }
   val coroutineScope = rememberCoroutineScope()
 
+  val contextMenu = rememberTextFieldContextMenuController(
+    value = linkUrl,
+    onValueChange = { linkUrl = it },
+    readOnly = tvState.readOnly,
+  )
+
   Column(
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -386,8 +394,8 @@ private fun StreamLinkSection(
         modifier = Modifier.padding(16.dp),
       ) {
         OutlinedTextField(
-          value = linkUrl,
-          onValueChange = { linkUrl = it },
+          value = contextMenu.value,
+          onValueChange = contextMenu.onValueChange,
           readOnly = tvState.readOnly,
           label = { Text("Video URL") },
           placeholder = {
@@ -405,7 +413,8 @@ private fun StreamLinkSection(
           },
           modifier = Modifier
             .fillMaxWidth()
-            .tvTextFieldControl(tvState),
+            .tvTextFieldControl(tvState)
+            .textFieldContextMenu(contextMenu),
           singleLine = true,
         )
         FlowRow(
@@ -529,12 +538,18 @@ private fun StreamLinkSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          OutlinedTextField(
+          val contextMenu = rememberTextFieldContextMenuController(
             value = pendingLibraryTitle,
             onValueChange = { pendingLibraryTitle = it },
+          )
+          OutlinedTextField(
+            value = contextMenu.value,
+            onValueChange = contextMenu.onValueChange,
             label = { Text("Title") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+              .fillMaxWidth()
+              .textFieldContextMenu(contextMenu),
           )
         }
       },

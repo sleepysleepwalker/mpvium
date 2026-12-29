@@ -48,7 +48,9 @@ import app.aryan447.mpvium.database.entities.PlaylistEntity
 import app.aryan447.mpvium.database.repository.PlaylistRepository
 import app.aryan447.mpvium.domain.media.model.Video
 import app.aryan447.mpvium.ui.utils.LocalIsTv
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
 import app.aryan447.mpvium.ui.utils.rememberTvTextFieldState
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.ui.utils.tvTextFieldControl
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -320,13 +322,22 @@ private fun CreatePlaylistDialog(
       )
     },
     text = {
-      OutlinedTextField(
+      val contextMenu = rememberTextFieldContextMenuController(
         value = playlistName,
         onValueChange = { playlistName = it },
         readOnly = tvState.readOnly,
+      )
+
+      OutlinedTextField(
+        value = contextMenu.value,
+        onValueChange = contextMenu.onValueChange,
+        readOnly = tvState.readOnly,
         label = { Text("Playlist Name") },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().tvTextFieldControl(tvState),
+        modifier = Modifier
+          .fillMaxWidth()
+          .tvTextFieldControl(tvState)
+          .textFieldContextMenu(contextMenu),
         shape = MaterialTheme.shapes.medium,
       )
     },

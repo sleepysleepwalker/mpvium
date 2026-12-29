@@ -120,6 +120,8 @@ import app.aryan447.mpvium.ui.theme.glassRimStroke
 import app.aryan447.mpvium.ui.theme.glassSheen
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
 import app.aryan447.mpvium.ui.utils.LocalBackStack
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
@@ -475,14 +477,20 @@ private fun DashboardSearchField(
   )
   val isTv = LocalIsTv.current
   val tvState = rememberTvTextFieldState(isTv)
-  TextField(
+  val contextMenu = rememberTextFieldContextMenuController(
     value = query,
     onValueChange = onQueryChange,
+    readOnly = tvState.readOnly
+  )
+  TextField(
+    value = contextMenu.value,
+    onValueChange = contextMenu.onValueChange,
     readOnly = tvState.readOnly,
     modifier = modifier
       .fillMaxWidth()
       .onFocusChanged { focused = it.isFocused }
       .tvTextFieldControl(tvState)
+      .textFieldContextMenu(contextMenu)
       .border(
         width = 1.5.dp,
         color = borderColor,

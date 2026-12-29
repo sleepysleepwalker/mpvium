@@ -144,7 +144,9 @@ import app.aryan447.mpvium.ui.utils.LocalBackStack
 import app.aryan447.mpvium.ui.utils.LocalDetailPaneBack
 import app.aryan447.mpvium.ui.utils.LocalIsTv
 import app.aryan447.mpvium.ui.utils.SharedHeroKeys
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
 import app.aryan447.mpvium.ui.utils.sharedHeroBounds
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import app.aryan447.mpvium.utils.media.MediaLibraryEvents
 import app.aryan447.mpvium.utils.media.MediaUtils
 import app.aryan447.mpvium.utils.media.VideoWatchStatusOps
@@ -1133,14 +1135,20 @@ data class SeriesDetailScreen(
         },
         text = {
           val keyboardController = LocalSoftwareKeyboardController.current
+          val contextMenu = rememberTextFieldContextMenuController(
+            value = matchQuery,
+            onValueChange = { matchQuery = it },
+          )
           Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             OutlinedTextField(
-              value = matchQuery,
-              onValueChange = { matchQuery = it },
-              modifier = Modifier.fillMaxWidth(),
+              value = contextMenu.value,
+              onValueChange = contextMenu.onValueChange,
+              modifier = Modifier
+                .fillMaxWidth()
+                .textFieldContextMenu(contextMenu),
               placeholder = { Text("Type TV show name…") },
               singleLine = true,
               trailingIcon = {

@@ -48,6 +48,8 @@ import app.aryan447.mpvium.R
 import app.aryan447.mpvium.ui.theme.LocalGlass
 import app.aryan447.mpvium.ui.theme.glassCardColors
 import app.aryan447.mpvium.ui.theme.glassSheetContainerColor
+import app.aryan447.mpvium.ui.utils.rememberTextFieldContextMenuController
+import app.aryan447.mpvium.ui.utils.textFieldContextMenu
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -176,6 +178,11 @@ fun PlaylistActionSheet(
     val coroutineScope = rememberCoroutineScope()
 
     Dialog(onDismissRequest = { showCreateDialog = false }) {
+      val contextMenu = rememberTextFieldContextMenuController(
+        value = playlistName,
+        onValueChange = { playlistName = it },
+      )
+
       Card(
         modifier = Modifier
           .fillMaxWidth()
@@ -192,11 +199,13 @@ fun PlaylistActionSheet(
             style = MaterialTheme.typography.headlineSmall,
           )
           OutlinedTextField(
-            value = playlistName,
-            onValueChange = { playlistName = it },
+            value = contextMenu.value,
+            onValueChange = contextMenu.onValueChange,
             label = { Text("Playlist Name") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+              .fillMaxWidth()
+              .textFieldContextMenu(contextMenu),
           )
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -288,18 +297,24 @@ fun PlaylistActionSheet(
           verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
           Text(
-            text = "Add M3U Playlist",
+            text = stringResource(R.string.playlist_add_m3u_title),
             style = MaterialTheme.typography.headlineSmall,
           )
 
           Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            val playlistUrlContextMenu = rememberTextFieldContextMenuController(
               value = playlistUrl,
               onValueChange = { playlistUrl = it },
-              label = { Text("Playlist URL") },
+            )
+            OutlinedTextField(
+              value = playlistUrlContextMenu.value,
+              onValueChange = playlistUrlContextMenu.onValueChange,
+              label = { Text(stringResource(R.string.playlist_url_label)) },
               singleLine = false,
               maxLines = 3,
-              modifier = Modifier.fillMaxWidth(),
+              modifier = Modifier
+                .fillMaxWidth()
+                .textFieldContextMenu(playlistUrlContextMenu),
               enabled = !isLoading
             )
 
